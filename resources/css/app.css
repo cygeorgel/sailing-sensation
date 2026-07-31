@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+    /* Sensation brand palette — deep nautical navy */
+    --color-brand-50:  #f1f6fa;
+    --color-brand-100: #dcebf5;
+    --color-brand-200: #bcd8ec;
+    --color-brand-300: #8ebcdd;
+    --color-brand-400: #5998c9;
+    --color-brand-500: #367bb2;
+    --color-brand-600: #266196;
+    --color-brand-700: #204e79;
+    --color-brand-800: #1d4265;
+    --color-brand-900: #1b3854;
+    --color-brand-950: #0f2338;
+
+    /* Accent — weathered brass, for links and highlights */
+    --color-accent-300: #e6c17c;
+    --color-accent-400: #d9a441;
+    --color-accent-500: #c68e2a;
+    --color-accent-600: #a67122;
+
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
