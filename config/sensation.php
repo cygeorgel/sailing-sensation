@@ -13,6 +13,6 @@ return [
     |
     */
 
-    'notes_path' => env('SENSATION_NOTES_PATH', '/home/cgeorgel/Notes/SV Sensation'),
+    'notes_path' => env('SENSATION_NOTES_PATH', '/home/cgeorgel/Brain/personal/boat'),
 
 ];
