@@ -25,5 +25,5 @@ foreach ($sections as $segment => $collection) {
         ->name("{$collection}.show");
 }
 
-// Generated content links to /about; the about page is the home page hero.
+// Content may link to /about; the about page is the home page hero.
 Route::redirect('/about', '/');

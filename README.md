@@ -1,81 +1,62 @@
 # Sensation
 
-Public website for *Sensation*, a 2013 RM 1060, built from the Obsidian vault the boat is
-documented in. It replaces the previous Obsidian Publish site.
+Public website for *Sensation*, a 2013 RM 1060. It replaces the previous Obsidian Publish
+site. The site owns its content: plain markdown files in `content/`, edited in this repository.
 
-Three sections, each backed by a folder in the vault:
+Two sections, plus the home page:
 
-| Section | URL | Vault source |
+| Section | URL | Content |
 | --- | --- | --- |
-| Plywood Sailboats | `/plywood-sailboats` | `RM Sailboats/*.md` |
-| Sailings | `/sailings` | `Sailings/NN. Trip/` (one page per trip folder) |
-| Maintenance | `/maintenance` | `Tests/*.md` |
+| Plywood Sailboats | `/plywood-sailboats` | `content/plywood/*.md` |
+| Sailings | `/sailings` | `content/sailings/*.md` (trips and their stops) |
 
-The About page is the home page hero, generated from `About.md` at the vault root.
+The About text is the home page hero, from `content/pages/about.md`.
 
-## Where the content comes from
+## Writing content
 
-There is no CMS and no database of pages. Markdown under `content/` is rendered on request,
-and everything in `content/` is **generated**: it is wiped and rebuilt on every sync, so
-editing it by hand is pointless.
+There is no CMS and no database of pages. A markdown file under `content/<collection>/` is a
+page at `/<section>/<file name>`, rendered on request by `app/Services/MarkdownService.php`
+(CommonMark, GitHub flavour). The file name is the URL slug: lowercase, digits and hyphens.
 
-The generator is a single artisan command:
+Each file starts with YAML front matter:
 
-```
-php artisan notes:sync
-```
-
-It reads the vault, splits it into the four collections (`pages`, `plywood`, `sailings`,
-`maintenance`), rewrites internal `.md` links to site routes, and clears the render cache.
-Deletions in the vault propagate, because each collection is emptied before it is rewritten.
-Pages whose source notes are still bare headings are written with `draft: true` and held back
-from the site. The command reports what it wrote and warns about anything it skipped.
-
-The vault is read-only as far as the site is concerned: `notes:sync` never writes to it.
-
-### Vault location
-
-Set by `SENSATION_NOTES_PATH` in `.env`, read through `config/sensation.php`:
-
-```
-SENSATION_NOTES_PATH="/home/cgeorgel/Notes/SV Sensation"
+```yaml
+---
+title: "Dingle"
+order: 208
+section: "Sailings"
+published: true
+---
 ```
 
-If the path is missing or unreadable, `notes:sync` fails with a non-zero exit code and
-changes nothing.
+| Field | Used for |
+| --- | --- |
+| `title` | page title and heading; do not repeat it as an H1 in the body |
+| `order` | position in its section (ascending); without it, newest `date` first |
+| `date` | optional, shown in lists and used for ordering when there is no `order` |
+| `excerpt` | optional summary for lists; defaults to the start of the body |
+| `published` | `false` holds the page back; absent means published |
 
-## Staying up to date automatically
+A trip in Sailings is one overview page plus one page per stop:
 
-Notes saved in Obsidian reach the site on their own, through two layers.
+- the overview carries `chapter: true`. Only chapters are listed on `/sailings`, and the
+  overview links to its stops in its own text;
+- each stop carries `trip:` (the overview's file name) and `tripTitle:`, which give it the
+  "back to the trip" links. Stop file names start with the trip's, so two trips can visit
+  the same harbour.
 
-**Laravel scheduler** (`routes/console.php`):
+Order convention, kept from the original content: trip *N* has `order: N00` and its stops
+`N01`, `N02`, and so on.
 
-```php
-Schedule::command('notes:sync')
-    ->everyFifteenMinutes()
-    ->withoutOverlapping();
-```
+Links between pages are site paths, not file names: `[Dingle](/sailings/sailing-around-ireland-summer-2025-dingle)`.
+Pictures are external URLs. `published: false` hides a page from the site, but not from this
+repository, which is public: keep drafts elsewhere until they are ready.
 
-**Host crontab**, driving that scheduler every minute:
+After adding or renaming a page, run the tests: `tests/Feature/ContentPagesTest.php` checks
+that every published page renders and that every internal link resolves.
 
-```
-* * * * * cd /home/cgeorgel/Projects/sailing-sensation && /usr/bin/php artisan schedule:run >> /home/cgeorgel/Projects/sailing-sensation/storage/logs/schedule.log 2>&1
-```
-
-The sync runs on the **host**, not in a container: the vault lives at
-`~/Notes/SV Sensation/` and only the project directory is bind-mounted into Docker. The host
-has `php` 8.5, so cron can call artisan directly.
-
-Checking on it:
-
-```
-php artisan schedule:list              # confirm notes:sync is registered
-php artisan schedule:test --name=notes:sync   # run it through the scheduler now
-tail -f storage/logs/schedule.log      # cron output
-```
-
-`storage/logs/schedule.log` collects a line per minute even when nothing is due, so truncate
-it occasionally (`: > storage/logs/schedule.log`). It is git-ignored.
+Outside development, rendered pages are cached for an hour: run `php artisan cache:clear`
+after deploying new content.
 
 ## Local development
 
