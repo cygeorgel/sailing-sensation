@@ -47,11 +47,19 @@ class SiteController extends Controller
     {
         $meta = $this->sectionMeta($section);
 
+        $items = $this->markdown->getCollection($section);
+
+        // Sailings is the only two-level section: the index lists trip
+        // chapters, and each chapter page links to its own legs.
+        if ($section === 'sailings') {
+            $items = $items->filter(fn (array $item) => ! empty($item['chapter']))->values();
+        }
+
         return view('collection.index', [
             'section' => $section,
             'sectionTitle' => $meta['label'],
             'sectionBlurb' => $meta['blurb'],
-            'items' => $this->markdown->getCollection($section),
+            'items' => $items,
         ]);
     }
 

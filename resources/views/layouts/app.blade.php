@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>@yield('title', config('app.name', 'Sailing Sensation'))</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
     <meta name="description" content="@yield('description', 'Sailing Sensation, an RM 1060 plywood/epoxy sailboat: plywood sailboats, sailings and maintenance notes.')">
     <link rel="canonical" href="@yield('canonical', url()->current())">
 
@@ -28,7 +33,7 @@
     <header class="sticky top-0 z-30 border-b border-brand-900/10 bg-brand-950 text-white">
         <nav class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 gap-y-3 px-6 py-4">
             <a href="/" class="flex items-center gap-2 text-xl font-semibold tracking-wide text-white hover:text-accent-400">
-                <img src="{{ asset('images/logo.svg') }}" alt="Sailing Sensation logo" class="h-9 w-auto" />
+                <img src="{{ asset('images/sailing-sensation-logo.png') }}" alt="Sailing Sensation logo" class="h-12 w-auto sm:h-16" />
                 <span>Sailing Sensation</span>
             </a>
 

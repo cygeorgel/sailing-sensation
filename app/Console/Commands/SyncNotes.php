@@ -188,6 +188,7 @@ class SyncNotes extends Command
             }
 
             $tripSlug = $this->slug($tripName);
+            $tripTitle = $this->titleFromName($tripName);
             $tripIndex = $this->orderPrefix($tripName, 999);
 
             // Publish intent is declared once for the whole trip, on its
@@ -213,12 +214,18 @@ class SyncNotes extends Command
                     'route' => "/sailings/{$slug}",
                     // Trips stay grouped in folder order, overview first.
                     'order' => $tripIndex * 100 + ($isOverview ? 0 : $this->orderPrefix($stopName, 99)),
-                    'title' => $isOverview ? $this->titleFromName($tripName) : $this->titleFromName($stopName),
+                    'title' => $isOverview ? $tripTitle : $this->titleFromName($stopName),
                     // The folder names the trip, more reliably than the typo-prone
                     // H1 of the overview note.
                     'forceTitle' => $isOverview,
                     'section' => 'Sailings',
                     'publish' => $tripPublish,
+                    // Grouping metadata: the overview is the chapter landing, the
+                    // stops name the trip they hang off, so the site can nest them
+                    // without inferring the relation from slug prefixes.
+                    'chapter' => $isOverview,
+                    'trip' => $isOverview ? null : $tripSlug,
+                    'tripTitle' => $isOverview ? null : $tripTitle,
                 ]);
             }
         }
@@ -396,6 +403,20 @@ class SyncNotes extends Command
 
         if (isset($page['section'])) {
             $matter['section'] = $page['section'];
+        }
+
+        // A chapter is a landing page other pages hang off; the `trip` keys are
+        // its counterpart, naming the chapter a sub-page belongs to.
+        if (! empty($page['chapter'])) {
+            $matter['chapter'] = true;
+        }
+
+        if (isset($page['trip'])) {
+            $matter['trip'] = $page['trip'];
+        }
+
+        if (isset($page['tripTitle'])) {
+            $matter['tripTitle'] = $page['tripTitle'];
         }
 
         // Publishing is opt-out, so a page shows unless its note asked to be
